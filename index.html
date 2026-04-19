@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>スタジオバース スタッフ管理画面</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap');
+
+  :root {
+    --navy: #1F3864;
+    --blue: #2E75B6;
+    --light-blue: #DEEAF1;
+    --accent: #C00000;
+    --orange: #833C00;
+    --orange-bg: #FCE4D6;
+    --yellow-bg: #FFF2CC;
+    --gray: #595959;
+    --light-gray: #F5F5F5;
+    --border: #D0D0D0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: #F0F3F8;
+    color: #333;
+    min-height: 100vh;
+  }
+
+  .app-header {
+    background: var(--navy);
+    color: white;
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  .app-header .logo { font-size: 18px; font-weight: 700; letter-spacing: 0.05em; }
+  .app-header .subtitle { font-size: 12px; opacity: 0.7; margin-left: 8px; }
+  .app-header .spacer { flex: 1; }
+
+  .btn-logout {
+    background: rgba(255,255,255,0.15);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+    display: none;
+  }
+
+  .login-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 56px);
+    padding: 24px;
+  }
+
+  .login-card {
+    background: white;
+    border-radius: 12px;
+    padding: 48px 40px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.1);
+    text-align: center;
+  }
+
+  .login-card h2 { color: var(--navy); font-size: 20px; margin-bottom: 8px; }
+  .login-card p { color: var(--gray); font-size: 13px; margin-bottom: 32px; }
+
+  .config-warn {
+    background: #FFF8E1;
+    border: 1px solid #FFD54F;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 12px;
+    color: #6D4C00;
+    margin-bottom: 20px;
+    text-align: left;
+    line-height: 1.6;
+  }
+
+  .form-group { text-align: left; margin-bottom: 16px; }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #333;
+    background: white;
+    transition: border-color 0.2s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(46,117,182,0.1);
+  }
+
+  textarea { resize: vertical; min-height: 80px; }
+
+  .btn-primary {
+    background: var(--blue);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 8px;
+    transition: background 0.2s;
+  }
+
+  .btn-primary:hover { background: #1F5F9E; }
+  .btn-primary:disabled { background: #9BB3CC; cursor: not-allowed; }
+
+  .err-msg {
+    background: #FFF0F0;
+    border: 1px solid #FFAAAA;
+    color: var(--accent);
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    margin-top: 12px;
+    display: none;
+  }
+
+  #app { display: none; }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 24px 20px; }
+
+  .search-section {
+    background: white;
+    border-radius: 10px;
+    padding: 20px 24px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    margin-bottom: 20px;
+  }
+
+  .search-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 14px;
+  }
+
+  .search-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+
+  .search-row .form-group { margin: 0; flex: 1; min-width: 160px; }
+
+  .btn-search {
+    background: var(--navy);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    height: 40px;
+    transition: background 0.2s;
+  }
+
+  .btn-search:hover { background: #2C4D80; }
+
+  .results-section {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .results-header {
+    padding: 16px 24px;
+    background: var(--navy);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .results-header h3 { font-size: 15px; font-weight: 700; }
+  .results-count { font-size: 13px; opacity: 0.8; }
+
+  .table-wrap { overflow-x: auto; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+
+  th {
+    background: var(--light-blue);
+    color: var(--navy);
+    font-weight: 700;
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 2px solid var(--blue);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #EEE;
+    vertical-align: middle;
+  }
+
+  tr:hover td { background: #F8F9FD; }
+
+  .status-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .status-保管中 { background: var(--light-blue); color: var(--navy); }
+  .status-廃棄可 { background: var(--yellow-bg); color: #7D6608; }
+  .status-保留中 { background: var(--orange-bg); color: var(--orange); }
+  .status-廃棄済み { background: #EEE; color: #888; }
+
+  .btn-edit {
+    background: white;
+    color: var(--blue);
+    border: 1px solid var(--blue);
+    padding: 5px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-edit:hover { background: var(--blue); color: white; }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: white;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  }
+
+  .modal-header {
+    background: var(--navy);
+    color: white;
+    padding: 18px 24px;
+    border-radius: 12px 12px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .modal-header h3 { font-size: 16px; }
+
+  .btn-close {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 22px;
+    cursor: pointer;
+    opacity: 0.8;
+  }
+
+  .btn-close:hover { opacity: 1; }
+  .modal-body { padding: 24px; }
+
+  .info-card {
+    background: var(--light-gray);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .info-card strong { color: var(--navy); display: inline-block; width: 80px; }
+  .section-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+    border-left: 4px solid var(--blue);
+    padding-left: 10px;
+    margin-bottom: 14px;
+    margin-top: 20px;
+  }
+
+  .radio-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .radio-btn { position: relative; }
+  .radio-btn input { position: absolute; opacity: 0; }
+  .radio-btn label {
+    display: block;
+    padding: 7px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: white;
+    color: #555;
+    font-weight: 400;
+  }
+
+  .radio-btn input:checked + label {
+    border-color: var(--blue);
+    background: var(--light-blue);
+    color: var(--navy);
+    font-weight: 700;
+  }
+
+  .field-hint { font-size: 12px; color: var(--gray); margin-top: 4px; }
+
+  .modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid #EEE;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+  .btn-cancel {
+    background: white;
+    color: var(--gray);
+    border: 1px solid var(--border);
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .btn-save {
+    background: var(--blue);
+    color: white;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .btn-save:hover { background: #1F5F9E; }
+
+  .btn-disposed {
+    background: #888;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .deadline-display { font-size: 12px; color: var(--gray); margin-top: 8px; }
+  .deadline-display.warning { color: var(--accent); font-weight: 700; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--navy);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    z-index: 999;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s;
+    pointer-events: none;
+  }
+
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  .spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="logo">スタジオバース</div>
+  <div class="subtitle">スタッフ管理画面</div>
+  <div class="spacer"></div>
+  <button class="btn-logout" id="btnLogout" onclick="logout()">ログアウト</button>
+</div>
+
+<div class="login-wrap" id="loginPage">
+  <div class="login-card">
+    <h2>🔐 スタッフログイン</h2>
+    <p>イベント同意書管理システム</p>
+    <div class="config-warn" id="configWarn" style="display:none;">
+      ⚠️ <strong>GAS URLが未設定です。</strong><br>
+      このファイルの先頭にある <code>GAS_URL</code> にデプロイしたGAS WebアプリのURLを貼り付けてください。
+    </div>
+    <div class="form-group">
+      <label for="inputPassword">スタッフパスワード</label>
+      <input type="password" id="inputPassword" placeholder="パスワードを入力"
+        onkeydown="if(event.key==='Enter')login()">
+    </div>
+    <button class="btn-primary" id="btnLogin" onclick="login()">ログイン</button>
+    <div class="err-msg" id="loginError"></div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="container">
+    <div class="search-section">
+      <div class="search-title">🔍 イベント記録を検索</div>
+      <div class="search-row">
+        <div class="form-group">
+          <label>スタジオ</label>
+          <select id="searchStudio">
+            <option value="全スタジオ">全スタジオ（管理マスタ）</option>
+            <option value="問屋町">問屋町</option>
+            <option value="倉敷">倉敷</option>
+            <option value="下中野">下中野</option>
+            <option value="表町">表町</option>
+          </select>
+        </div>
+        <div class="form-group" style="flex:2;">
+          <label>キーワード（管理ID・日付・イベント名・主催者名）</label>
+          <input type="text" id="searchQuery" placeholder="例：2025/06/01、山田、ヨガ"
+            onkeydown="if(event.key==='Enter')doSearch()">
+        </div>
+        <button class="btn-search" onclick="doSearch()">検索</button>
+      </div>
+    </div>
+
+    <div class="results-section">
+      <div class="results-header">
+        <h3>📋 検索結果</h3>
+        <span class="results-count" id="resultsCount">—</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>管理ID</th><th>スタジオ</th><th>開催日</th>
+              <th>イベント名</th><th>主催者</th>
+              <th>廃棄期限</th><th>ステータス</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="resultsBody">
+            <tr><td colspan="8" style="text-align:center;color:#999;padding:30px;">
+              検索フォームから検索してください
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>✏️ トラブル情報を記録</h3>
+      <button class="btn-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="info-card" id="modalInfo"></div>
+      <div class="section-label">トラブルの種別</div>
+      <div class="radio-group">
+        <div class="radio-btn"><input type="radio" name="tt" id="tt0" value="なし" checked>
+          <label for="tt0">✅ なし（問題なし）</label></div>
+        <div class="radio-btn"><input type="radio" name="tt" id="tt1" value="損傷・汚損">
+          <label for="tt1">🔧 損傷・汚損</label></div>
+        <div class="radio-btn"><input type="radio" name="tt" id="tt2" value="金銭トラブル">
+          <label for="tt2">💰 金銭トラブル</label></div>
+        <div class="radio-btn"><input type="radio" name="tt" id="tt3" value="クレーム">
+          <label for="tt3">📣 クレーム</label></div>
+        <div class="radio-btn"><input type="radio" name="tt" id="tt4" value="忘れ物">
+          <label for="tt4">🎒 忘れ物</label></div>
+        <div class="radio-btn"><input type="radio" name="tt" id="tt5" value="その他">
+          <label for="tt5">📝 その他</label></div>
+      </div>
+      <div id="detailSection">
+        <div class="form-group">
+          <label>トラブル詳細</label>
+          <textarea id="inputDetail" placeholder="例：ヒールマーク、清掃費3,000円請求中"></textarea>
+        </div>
+        <div class="form-group">
+          <label>解決日（解決済みの場合のみ）</label>
+          <input type="date" id="inputResolved">
+          <div class="field-hint">解決日入力 → 廃棄期限が「解決日＋3年」に延長</div>
+          <div class="field-hint">未入力 → ステータスが「保留中」に</div>
+        </div>
+        <div class="form-group">
+          <label>備考（任意）</label>
+          <textarea id="inputMemo" style="min-height:60px;"></textarea>
+        </div>
+        <div class="deadline-display" id="dlPreview"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-disposed" id="btnDisposed" onclick="markDisposed()" style="margin-right:auto;display:none;">
+        廃棄済みにする
+      </button>
+      <button class="btn-cancel" onclick="closeModal()">キャンセル</button>
+      <button class="btn-save" id="btnSave" onclick="saveUpdate()">保存する</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ================================================================
+// ★ GAS Web App URL を設定してください（デプロイ後）
+// ================================================================
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzPjfAp7-KHvDy1OakQxqF7JnGEQx3oFjB6tpRTORXZxK9mwaAT_QTlJAKXyUF-S4hr/exec'; // ← ここにURLを貼り付け
+// ================================================================
+
+let password = '';
+let currentRecord = null;
+
+window.onload = function() {
+  if (!GAS_URL) document.getElementById('configWarn').style.display = 'block';
+};
+
+function login() {
+  const pw = document.getElementById('inputPassword').value.trim();
+  if (!pw) { showErr('loginError', 'パスワードを入力してください'); return; }
+  if (!GAS_URL) { showErr('loginError', 'GAS_URL が未設定です'); return; }
+
+  const btn = document.getElementById('btnLogin');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>確認中...';
+
+  post({ action: 'login', password: pw })
+    .then(function(res) {
+      if (res.success) {
+        password = pw;
+        document.getElementById('loginPage').style.display = 'none';
+        document.getElementById('app').style.display = 'block';
+        document.getElementById('btnLogout').style.display = 'block';
+        doSearch();
+      } else {
+        showErr('loginError', res.message || 'ログインに失敗しました');
+      }
+    })
+    .catch(function(e) { showErr('loginError', 'エラー: ' + e.message); })
+    .finally(function() { btn.disabled = false; btn.innerHTML = 'ログイン'; });
+}
+
+function logout() {
+  password = '';
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('btnLogout').style.display = 'none';
+  document.getElementById('inputPassword').value = '';
+}
+
+function doSearch() {
+  const studio = document.getElementById('searchStudio').value;
+  const query = document.getElementById('searchQuery').value.trim();
+  const tbody = document.getElementById('resultsBody');
+  tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#999;"><span class="spinner" style="border-top-color:#999;border-color:rgba(0,0,0,0.15);"></span> 検索中...</td></tr>';
+  document.getElementById('resultsCount').textContent = '検索中...';
+
+  post({ action: 'search', password: password, studio: studio, query: query })
+    .then(function(res) {
+      if (!res.success) { showToast('エラー: ' + res.message); return; }
+      render(res.results || []);
+    })
+    .catch(function(e) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#C00;padding:30px;">取得失敗: ' + esc(e.message) + '</td></tr>';
+    });
+}
+
+function render(results) {
+  document.getElementById('resultsCount').textContent = results.length + '件';
+  const tbody = document.getElementById('resultsBody');
+  if (!results.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#999;padding:30px;">該当なし</td></tr>';
+    return;
+  }
+  tbody.innerHTML = results.map(function(r) {
+    const exp = isExp(r.deadline);
+    const ds = exp ? ' style="color:#C00;font-weight:700;"' : '';
+    return '<tr>' +
+      '<td style="font-family:monospace;font-size:12px;">' + esc(r.managementId) + '</td>' +
+      '<td>' + esc(r.studio) + '</td>' +
+      '<td' + ds + '>' + esc(r.eventDate) + '</td>' +
+      '<td>' + esc(r.eventName) + '</td>' +
+      '<td>' + esc(r.organizer) + '</td>' +
+      '<td' + ds + '>' + esc(r.deadline) + '</td>' +
+      '<td><span class="status-badge status-' + esc(r.status) + '">' + esc(r.status) + '</span></td>' +
+      '<td><button class="btn-edit" onclick=\'openEdit(' + JSON.stringify(r).replace(/'/g,"&#39;") + ')\'>編集</button></td>' +
+      '</tr>';
+  }).join('');
+}
+
+function isExp(d) {
+  if (!d) return false;
+  try { return new Date(d.replace(/\//g,'-')) <= new Date(); } catch(e) { return false; }
+}
+
+function openEdit(r) {
+  currentRecord = r;
+  document.getElementById('editModal').classList.add('active');
+  document.getElementById('modalInfo').innerHTML =
+    '<strong>管理ID：</strong>' + esc(r.managementId) + '<br>' +
+    '<strong>スタジオ：</strong>' + esc(r.studio) + '<br>' +
+    '<strong>開催日：</strong>' + esc(r.eventDate) + ' ' + esc(r.time) + '<br>' +
+    '<strong>イベント：</strong>' + esc(r.eventName) + '<br>' +
+    '<strong>主催者：</strong>' + esc(r.organizer) + '<br>' +
+    '<strong>廃棄期限：</strong>' + esc(r.deadline) + '<br>' +
+    '<strong>ステータス：</strong>' + esc(r.status);
+
+  document.querySelectorAll('input[name="tt"]').forEach(function(x) {
+    x.checked = x.value === (r.troubleType || 'なし');
+  });
+  document.getElementById('inputDetail').value = r.troubleDetail || '';
+  document.getElementById('inputResolved').value = (r.resolvedDate && r.resolvedDate !== 'undefined') ? r.resolvedDate : '';
+  document.getElementById('inputMemo').value = r.memo || '';
+  document.getElementById('btnDisposed').style.display = r.status === '廃棄可' ? 'block' : 'none';
+  updatePreview();
+
+  document.querySelectorAll('input[name="tt"]').forEach(function(x) { x.addEventListener('change', updatePreview); });
+  document.getElementById('inputResolved').addEventListener('input', updatePreview);
+}
+
+function updatePreview() {
+  const tt = document.querySelector('input[name="tt"]:checked').value;
+  const rd = document.getElementById('inputResolved').value;
+  const el = document.getElementById('dlPreview');
+  if (tt === 'なし') { el.textContent = ''; return; }
+  if (rd) {
+    const d = new Date(rd); d.setFullYear(d.getFullYear() + 3);
+    el.textContent = '⚠️ 廃棄期限延長：' + d.toLocaleDateString('ja-JP') + '（解決日＋3年）';
+    el.className = 'deadline-display warning';
+  } else {
+    el.textContent = '⚠️ 解決日未入力のためステータス「保留中」になります';
+    el.className = 'deadline-display warning';
+  }
+}
+
+function closeModal() {
+  document.getElementById('editModal').classList.remove('active');
+  currentRecord = null;
+}
+
+function saveUpdate() {
+  if (!currentRecord) return;
+  const btn = document.getElementById('btnSave');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>保存中...';
+
+  post({
+    action: 'update',
+    password: password,
+    studio: currentRecord.studio,
+    rowIndex: currentRecord.rowIndex,
+    troubleType: document.querySelector('input[name="tt"]:checked').value,
+    troubleDetail: document.getElementById('inputDetail').value,
+    resolvedDate: document.getElementById('inputResolved').value,
+    memo: document.getElementById('inputMemo').value
+  }).then(function(res) {
+    if (res.success) {
+      showToast('✅ 更新しました（' + res.newStatus + '・期限：' + res.newDeadline + '）');
+      closeModal(); doSearch();
+    } else { showToast('❌ ' + res.message); }
+  }).catch(function(e) { showToast('通信エラー: ' + e.message); })
+  .finally(function() { btn.disabled = false; btn.innerHTML = '保存する'; });
+}
+
+function markDisposed() {
+  if (!currentRecord) return;
+  if (!confirm('「' + currentRecord.eventName + '」を廃棄済みにしますか？\n紙書類のシュレッダー処理後に実行してください。')) return;
+  post({ action: 'markDisposed', password: password, studio: currentRecord.studio, rowIndex: currentRecord.rowIndex })
+    .then(function(res) {
+      if (res.success) { showToast('🗑️ 廃棄済みに更新しました'); closeModal(); doSearch(); }
+      else showToast('❌ ' + res.message);
+    });
+}
+
+function post(data) {
+  return fetch(GAS_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(data)
+  }).then(function(r) { return r.json(); });
+}
+
+function showErr(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg; el.style.display = 'block';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 3500);
+}
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
